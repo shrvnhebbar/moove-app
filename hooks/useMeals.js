@@ -2,24 +2,23 @@ import { useEffect, useState, useCallback } from "react";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
+import { dateKey } from "../utils/dateUtils";
 
 export const MEAL_NAMES = ["Uncategorized", "Breakfast", "Lunch", "Dinner"];
 const emptyDay = () => ({ Uncategorized: [], Breakfast: [], Lunch: [], Dinner: [] });
 
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 // Stores one document per user per day at: users/{uid}/nutritionLogs/{yyyy-mm-dd}
-export function useMeals() {
+// `dayKey` ("yyyy-mm-dd") picks which day to read; omit it for today.
+export function useMeals(dayKey) {
   const { user } = useAuth();
   const [meals, setMeals] = useState(emptyDay());
   const [loading, setLoading] = useState(true);
-  const dayId = todayKey();
+  const dayId = dayKey ?? dateKey(new Date());
 
   useEffect(() => {
     if (!user) return;
+    setMeals(emptyDay());
+    setLoading(true);
     const ref = doc(db, "users", user.uid, "nutritionLogs", dayId);
     const unsub = onSnapshot(ref, (snap) => {
       setMeals(snap.exists() ? { ...emptyDay(), ...snap.data() } : emptyDay());
