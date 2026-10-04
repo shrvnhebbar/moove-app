@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Polyline } from "react-native-svg";
-import { User, CalendarDays, TrendingUp, ChevronRight, ChevronDown, ChevronUp, Zap, Scale, Trophy } from "lucide-react-native";
+import { User, CalendarDays, TrendingUp, ChevronRight, ChevronDown, ChevronUp, Zap, Scale, Trophy, CalendarCheck } from "lucide-react-native";
 import { colors } from "../theme/colors";
 import { shared } from "../theme/shared";
 import Ring from "../components/Ring";
@@ -13,6 +13,7 @@ import { useAuth } from "../context/AuthContext";
 import { useMeals } from "../hooks/useMeals";
 import { usePersonalInfo } from "../hooks/usePersonalInfo";
 import { useAchievements, describeAchievement } from "../hooks/useAchievements";
+import { useTodaysWorkout } from "../hooks/useTodaysWorkout";
 import { GOAL_OPTIONS } from "../utils/calorieCalculator";
 import { useCalorieGoal } from "../hooks/useCalorieGoal";
 import TrendsScreen from "./TrendsScreen";
@@ -57,6 +58,7 @@ export default function HomeScreen({ navigation }) {
   const { user } = useAuth();
   const { info } = usePersonalInfo();
   const { achievements } = useAchievements();
+  const { template: todaysTemplate, loading: todayLoading } = useTodaysWorkout();
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
   const [stripOpen, setStripOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -167,6 +169,7 @@ export default function HomeScreen({ navigation }) {
           </View>
           <Carousel
             style={{ flex: 1, borderRadius: 20, backgroundColor: colors.accent }}
+            initialIndex={2}
             dotColor="rgba(18,21,10,0.25)"
             activeDotColor={INK}
           >
@@ -190,6 +193,22 @@ export default function HomeScreen({ navigation }) {
                 </Text>
               }
               sub={latestInfo ? [latestInfo.subtitle, latestDate].filter(Boolean).join(" · ") : "Log a workout to unlock one"}
+            />
+            <Slide
+              icon={CalendarCheck}
+              label="What's Today?"
+              main={
+                <Text style={{ color: INK, fontWeight: "700", fontSize: 15, lineHeight: 20 }} numberOfLines={2}>
+                  {todayLoading ? "…" : todaysTemplate ? todaysTemplate.name : "Rest day"}
+                </Text>
+              }
+              sub={
+                todayLoading
+                  ? ""
+                  : todaysTemplate
+                    ? todaysTemplate.subtitle || `${todaysTemplate.exercises.length} exercises`
+                    : "Nothing scheduled"
+              }
             />
           </Carousel>
         </View>

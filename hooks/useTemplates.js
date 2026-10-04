@@ -7,12 +7,14 @@ import { useAuth } from "../context/AuthContext";
 export function useTemplates() {
   const { user } = useAuth();
   const [templates, setTemplates] = useState([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     const q = query(collection(db, "users", user.uid, "templates"), orderBy("createdAt", "desc"));
     const unsub = onSnapshot(q, (snap) => {
       setTemplates(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setLoaded(true);
     });
     return unsub;
   }, [user]);
@@ -33,5 +35,5 @@ export function useTemplates() {
     [user]
   );
 
-  return { templates, saveTemplate, deleteTemplate };
+  return { templates, saveTemplate, deleteTemplate, loaded };
 }

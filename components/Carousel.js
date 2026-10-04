@@ -6,21 +6,22 @@ import { colors } from "../theme/colors";
 // fills the carousel's full width. Swiping past the last card wraps to the
 // first and vice versa: the pages are [last, ...cards, first], and landing on
 // either clone silently jumps to the matching real card.
-export default function Carousel({ children, style, dotColor = colors.dim2, activeDotColor = colors.text }) {
+export default function Carousel({ children, style, initialIndex = 0, dotColor = colors.dim2, activeDotColor = colors.text }) {
   const cards = React.Children.toArray(children);
   const n = cards.length;
   const pages = n > 1 ? [cards[n - 1], ...cards, cards[0]] : cards;
+  const start = Math.min(Math.max(initialIndex, 0), Math.max(n - 1, 0)); // card to open on
 
   const [width, setWidth] = useState(0);
-  const [index, setIndex] = useState(0); // which real card is showing
+  const [index, setIndex] = useState(start); // which real card is showing
   const scrollRef = useRef(null);
   const initializedWidth = useRef(0);
 
-  // Start on the first real card (page 1), past the leading clone.
+  // Open on card `start` (page start + 1, past the leading clone).
   const onContentSizeChange = (contentWidth) => {
     if (n > 1 && width && contentWidth >= width * pages.length && initializedWidth.current !== width) {
       initializedWidth.current = width;
-      scrollRef.current?.scrollTo({ x: width, animated: false });
+      scrollRef.current?.scrollTo({ x: (start + 1) * width, animated: false });
     }
   };
 

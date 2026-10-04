@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TextInput, TouchableOpacity, Modal, FlatList } 
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   X, SquareCheck, Square, Plus, Trash, CircleCheck, Circle,
-  Pause, Play, Check, Dumbbell, Star, CirclePlus, Save,
+  Pause, Play, Check, Dumbbell, Star, CirclePlus, Save, CalendarDays,
 } from "lucide-react-native";
 import { colors } from "../theme/colors";
 import { shared } from "../theme/shared";
@@ -12,12 +12,9 @@ import { useAchievements } from "../hooks/useAchievements";
 import { useTemplates } from "../hooks/useTemplates";
 import { useHiddenTemplates } from "../hooks/useHiddenTemplates";
 import { EXERCISES, CATEGORIES } from "../data/exercises";
-
-const TEMPLATES = [
-  { id: "t1", name: "Push Day", subtitle: "Chest · Shoulders · Triceps", exercises: ["Bench Press", "Overhead Press", "Tricep Pushdown"] },
-  { id: "t2", name: "Pull Day", subtitle: "Back · Biceps", exercises: ["Deadlift", "Lat Pulldown", "Barbell Curl"] },
-  { id: "t3", name: "Leg Day", subtitle: "Quads · Hams · Glutes", exercises: ["Back Squat", "Leg Press", "Romanian Deadlift"] },
-];
+import { DEFAULT_TEMPLATES as TEMPLATES } from "../data/templates";
+import { useTodaysWorkout } from "../hooks/useTodaysWorkout";
+import WeeklyScheduleModal from "./WeeklyScheduleModal";
 
 const emptySet = () => ({ id: Math.random().toString(36).slice(2), weight: "", reps: "", done: false });
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -43,6 +40,14 @@ export default function WorkoutScreen() {
   const [builderExercises, setBuilderExercises] = useState([]);
 
   const [selectedHistory, setSelectedHistory] = useState(null);
+  const [scheduleVisible, setScheduleVisible] = useState(false);
+  const { day: todayDay, template: todaysTemplate, loading: todayLoading } = useTodaysWorkout();
+
+  // Everything a day can be assigned to: built-ins that haven't been deleted + custom templates.
+  const availableTemplates = [
+    ...TEMPLATES.filter((t) => !hiddenDefaultIds.includes(t.id)),
+    ...customTemplates,
+  ].map(({ id, name }) => ({ id, name }));
 
   useEffect(() => {
     if (timerRunning) {
@@ -459,7 +464,42 @@ export default function WorkoutScreen() {
   return (
     <SafeAreaView style={shared.screen} edges={["top"]}>
       <ScrollView contentContainerStyle={shared.content}>
-        <Text style={[shared.h1, { marginBottom: 16, marginTop: 8 }]}>Workout</Text>
+        <View style={[shared.row, { marginBottom: 16, marginTop: 8 }]}>
+          <Text style={shared.h1}>Workout</Text>
+          <TouchableOpacity style={shared.iconBtn} onPress={() => setScheduleVisible(true)} accessibilityLabel="Weekly schedule">
+            <CalendarDays size={17} color={colors.text} />
+          </TouchableOpacity>
+        </View>
+
+        {!todayLoading && (
+          <TouchableOpacity
+            style={[shared.card, { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 14 }]}
+            onPress={() => (todaysTemplate ? startWorkout(todaysTemplate) : setScheduleVisible(true))}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.dim, fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" }}>
+                Today · {todayDay.label}
+              </Text>
+              <Text style={{ color: colors.text, fontSize: 16, fontWeight: "700", marginTop: 4 }}>
+                {todaysTemplate ? todaysTemplate.name : "Rest day"}
+              </Text>
+              <Text style={[shared.label, { marginTop: 2 }]} numberOfLines={1}>
+                {todaysTemplate
+                  ? todaysTemplate.subtitle || `${todaysTemplate.exercises.length} exercises`
+                  : "Nothing scheduled. Tap to plan your week"}
+              </Text>
+            </View>
+            <View
+              style={{
+                width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center",
+                backgroundColor: todaysTemplate ? colors.accent : colors.surface2,
+              }}
+            >
+              {todaysTemplate ? <Play size={16} color={colors.accentInk} /> : <CalendarDays size={16} color={colors.dim} />}
+            </View>
+          </TouchableOpacity>
+        )}
+
         <TouchableOpacity style={[shared.btn, shared.btnPrimary, { marginBottom: 22, paddingVertical: 16 }]} onPress={() => startWorkout(null)}>
           <Play size={16} color={colors.accentInk} />
           <Text style={shared.btnPrimaryText}>Start Empty Workout</Text>
@@ -524,6 +564,7 @@ export default function WorkoutScreen() {
       {ExercisePickerModal}
       {TemplateBuilderModal}
       {HistoryDetailModal}
+      <WeeklyScheduleModal visible={scheduleVisible} onClose={() => setScheduleVisible(false)} templates={availableTemplates} />
     </SafeAreaView>
   );
 }
