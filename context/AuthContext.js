@@ -15,7 +15,7 @@ import { doc, setDoc, deleteDoc, serverTimestamp, collection, getDocs, writeBatc
 import { auth, db } from "../firebase/config";
 
 // Subcollections to wipe when a user deletes their account.
-const USER_SUBCOLLECTIONS = ["nutritionLogs", "workouts", "templates", "metricLogs", "customFoods"];
+const USER_SUBCOLLECTIONS = ["nutritionLogs", "workouts", "templates", "metricLogs", "customFoods", "achievements", "sleepLogs"];
 
 const AuthContext = createContext(null);
 

@@ -2,13 +2,14 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Polyline } from "react-native-svg";
-import { User, CalendarDays, TrendingUp, ChevronRight, ChevronDown, ChevronUp, Zap, Scale, Trophy, CalendarCheck } from "lucide-react-native";
+import { User, CalendarDays, TrendingUp, ChevronRight, ChevronDown, ChevronUp, Scale, Trophy, CalendarCheck } from "lucide-react-native";
 import { colors } from "../theme/colors";
 import { shared } from "../theme/shared";
 import Ring from "../components/Ring";
 import DateStrip from "../components/DateStrip";
 import Carousel from "../components/Carousel";
 import GlassCard from "../components/GlassCard";
+import SleepCard from "../components/SleepCard";
 import { dateKey, isSameDay, startOfDay } from "../utils/dateUtils";
 import { useAuth } from "../context/AuthContext";
 import { useMeals } from "../hooks/useMeals";
@@ -16,7 +17,9 @@ import { usePersonalInfo } from "../hooks/usePersonalInfo";
 import { useAchievements, describeAchievement } from "../hooks/useAchievements";
 import { useTodaysWorkout } from "../hooks/useTodaysWorkout";
 import { useCalorieGoal } from "../hooks/useCalorieGoal";
+import { useSleep } from "../hooks/useSleep";
 import TrendsScreen from "./TrendsScreen";
+import SleepModal from "./SleepModal";
 
 // Steps/calories-burned are mocked for now (indexed Mon..Sun by weekday). Swap
 // for Google Fit / Apple HealthKit (e.g. via react-native-health-connect) once
@@ -68,6 +71,8 @@ export default function HomeScreen({ navigation }) {
   const { totals } = useMeals(dateKey(selectedDate));
   const { calorieGoal } = useCalorieGoal();
   const [trendsVisible, setTrendsVisible] = useState(false);
+  const [sleepVisible, setSleepVisible] = useState(false);
+  const { hours: sleepHours, loaded: sleepLoaded, saveHours: saveSleep } = useSleep(dateKey(selectedDate));
 
   const isToday = isSameDay(selectedDate, new Date());
   const selectedIdx = (selectedDate.getDay() + 6) % 7; // Mon = 0
@@ -160,15 +165,7 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         <View style={{ flexDirection: "row", gap: 12, marginBottom: 12, minHeight: 142 }}>
-          <View style={[shared.card, { flex: 1 }]}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Zap size={14} color={colors.orange} />
-              <Text style={{ color: colors.text, fontWeight: "600", fontSize: 13 }}>Calories</Text>
-            </View>
-            <View style={{ flex: 1, justifyContent: "center" }}>
-              <Ring pct={stats.kcalBurn / 260} color={colors.orange} value={stats.kcalBurn} sub="kcal" size={56} />
-            </View>
-          </View>
+          <SleepCard hours={sleepHours} loaded={sleepLoaded} onPress={() => setSleepVisible(true)} />
           <GlassCard style={{ flex: 1.8 }}>
             <Carousel style={{ flex: 1 }} dotColor="rgba(242,244,248,0.3)" activeDotColor={CARD_KEY}>
               <Slide
@@ -254,6 +251,13 @@ export default function HomeScreen({ navigation }) {
         </TouchableOpacity>
       </ScrollView>
       <TrendsScreen visible={trendsVisible} onClose={() => setTrendsVisible(false)} />
+      <SleepModal
+        visible={sleepVisible}
+        onClose={() => setSleepVisible(false)}
+        dateLabel={isToday ? "Today" : selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+        savedHours={sleepHours}
+        onSave={saveSleep}
+      />
     </SafeAreaView>
   );
 }
