@@ -41,9 +41,10 @@ export default function Carousel({ children, style, initialIndex = 0, dotColor =
   };
 
   return (
-    <View style={[{ overflow: "hidden" }, style]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={[{ overflow: "hidden" }, style]}>
       <ScrollView
         ref={scrollRef}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}

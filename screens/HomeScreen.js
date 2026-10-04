@@ -8,13 +8,13 @@ import { shared } from "../theme/shared";
 import Ring from "../components/Ring";
 import DateStrip from "../components/DateStrip";
 import Carousel from "../components/Carousel";
+import GlassCard from "../components/GlassCard";
 import { dateKey, isSameDay, startOfDay } from "../utils/dateUtils";
 import { useAuth } from "../context/AuthContext";
 import { useMeals } from "../hooks/useMeals";
 import { usePersonalInfo } from "../hooks/usePersonalInfo";
 import { useAchievements, describeAchievement } from "../hooks/useAchievements";
 import { useTodaysWorkout } from "../hooks/useTodaysWorkout";
-import { GOAL_OPTIONS } from "../utils/calorieCalculator";
 import { useCalorieGoal } from "../hooks/useCalorieGoal";
 import TrendsScreen from "./TrendsScreen";
 
@@ -31,21 +31,24 @@ const DAY_STATS = [
   { steps: 3900, distance: 2.9, kcalBurn: 142 },
 ];
 
-// Carousel cards sit on the primary (lime) color, so text uses the dark ink.
-const INK = colors.accentInk;
-const INK_DIM = "rgba(18,21,10,0.62)";
+// The read-only carousel: a frosted-glass card (GlassCard) laid out like a
+// dashboard tile - colored icon + label on top, big white value with a dim
+// caption centered below it. Lime is the highlight color.
+const CARD_KEY = colors.accent;
+const CARD_FG = colors.text;
+const CARD_FG_DIM = "rgba(242,244,248,0.6)";
 
 function Slide({ icon: Icon, label, main, sub }) {
   return (
-    <View style={{ flex: 1, padding: 14, paddingBottom: 20 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Icon size={14} color={INK} />
-        <Text style={{ color: INK, fontWeight: "600", fontSize: 13 }}>{label}</Text>
+    <View style={{ flex: 1, padding: 16, paddingBottom: 22 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+        <Icon size={16} color={CARD_KEY} />
+        <Text style={{ color: CARD_FG, fontWeight: "600", fontSize: 14 }}>{label}</Text>
       </View>
       <View style={{ flex: 1, justifyContent: "center" }}>
         {main}
         {!!sub && (
-          <Text style={{ color: INK_DIM, fontSize: 11.5, marginTop: 4 }} numberOfLines={1}>
+          <Text style={{ color: CARD_FG_DIM, fontSize: 12, marginTop: 3 }} numberOfLines={2}>
             {sub}
           </Text>
         )}
@@ -76,7 +79,6 @@ export default function HomeScreen({ navigation }) {
   const latest = achievements[0];
   const latestInfo = latest ? describeAchievement(latest) : null;
   const latestDate = latest?.createdAt?.toDate?.().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const goalLabel = GOAL_OPTIONS.find((g) => g.key === info.goal)?.label;
 
   // Pulling down at the top of the page reveals the date picker (RefreshControl
   // is how RN reports a pull-down on both platforms).
@@ -167,50 +169,46 @@ export default function HomeScreen({ navigation }) {
               <Ring pct={stats.kcalBurn / 260} color={colors.orange} value={stats.kcalBurn} sub="kcal" size={56} />
             </View>
           </View>
-          <Carousel
-            style={{ flex: 1, borderRadius: 20, backgroundColor: colors.accent }}
-            initialIndex={2}
-            dotColor="rgba(18,21,10,0.25)"
-            activeDotColor={INK}
-          >
-            <Slide
-              icon={Scale}
-              label="Current weight"
-              main={
-                <Text style={{ color: INK, fontWeight: "700" }}>
-                  <Text style={{ fontSize: 26 }}>{info.weightKg || "--"}</Text>
-                  {!!info.weightKg && <Text style={{ fontSize: 13, fontWeight: "500", color: INK_DIM }}> kg</Text>}
-                </Text>
-              }
-              sub={info.weightKg ? (goalLabel ? `Goal: ${goalLabel}` : "") : "Add it in Personal Information"}
-            />
-            <Slide
-              icon={latestInfo ? latestInfo.icon : Trophy}
-              label="Achievement"
-              main={
-                <Text style={{ color: INK, fontWeight: "700", fontSize: 13.5, lineHeight: 18 }} numberOfLines={2}>
-                  {latestInfo ? latestInfo.title : "No achievements yet"}
-                </Text>
-              }
-              sub={latestInfo ? [latestInfo.subtitle, latestDate].filter(Boolean).join(" · ") : "Log a workout to unlock one"}
-            />
-            <Slide
-              icon={CalendarCheck}
-              label="What's Today?"
-              main={
-                <Text style={{ color: INK, fontWeight: "700", fontSize: 15, lineHeight: 20 }} numberOfLines={2}>
-                  {todayLoading ? "…" : todaysTemplate ? todaysTemplate.name : "Rest day"}
-                </Text>
-              }
-              sub={
-                todayLoading
-                  ? ""
-                  : todaysTemplate
-                    ? todaysTemplate.subtitle || `${todaysTemplate.exercises.length} exercises`
-                    : "Nothing scheduled"
-              }
-            />
-          </Carousel>
+          <GlassCard style={{ flex: 1.8 }}>
+            <Carousel style={{ flex: 1 }} dotColor="rgba(242,244,248,0.3)" activeDotColor={CARD_KEY}>
+              <Slide
+                icon={CalendarCheck}
+                label="What's Today?"
+                main={
+                  <Text style={{ color: CARD_FG, fontWeight: "700", fontSize: 17, lineHeight: 22 }} numberOfLines={2}>
+                    {todayLoading ? "…" : todaysTemplate ? todaysTemplate.name : "Rest day"}
+                  </Text>
+                }
+                sub={
+                  todayLoading
+                    ? ""
+                    : todaysTemplate
+                      ? todaysTemplate.subtitle || `${todaysTemplate.exercises.length} exercises`
+                      : "Nothing scheduled"
+                }
+              />
+              <Slide
+                icon={Scale}
+                label="Current weight"
+                main={
+                  <Text style={{ color: CARD_FG, fontSize: 30, fontWeight: "700" }} numberOfLines={1} adjustsFontSizeToFit>
+                    {info.weightKg || "--"}
+                  </Text>
+                }
+                sub={info.weightKg ? "kg" : "Add it in Personal Information"}
+              />
+              <Slide
+                icon={Trophy}
+                label="Achievement"
+                main={
+                  <Text style={{ color: CARD_FG, fontWeight: "700", fontSize: 15, lineHeight: 20 }} numberOfLines={2}>
+                    {latestInfo ? latestInfo.title : "No achievements yet"}
+                  </Text>
+                }
+                sub={latestInfo ? [latestInfo.subtitle, latestDate].filter(Boolean).join(" · ") : "Log a workout to unlock one"}
+              />
+            </Carousel>
+          </GlassCard>
         </View>
 
         <TouchableOpacity
