@@ -69,7 +69,6 @@ export const INDIAN_FOODS = [
   { id: "f42", name: "Whole Milk", category: "Dairy & Eggs", unit: "ml", baseQty: 250, kcal: 150, p: 8, c: 12, f: 8 },
   { id: "f43", name: "Toned Milk", category: "Dairy & Eggs", unit: "ml", baseQty: 250, kcal: 120, p: 8.5, c: 12, f: 4.5 },
   { id: "f44", name: "Curd (Dahi)", category: "Dairy & Eggs", unit: "g", baseQty: 100, kcal: 60, p: 3.5, c: 4.7, f: 3.3 },
-  { id: "f45", name: "Buttermilk (Chaas)", category: "Dairy & Eggs", unit: "ml", baseQty: 250, kcal: 40, p: 2, c: 4, f: 1.5 },
   { id: "f46", name: "Paneer, raw", category: "Dairy & Eggs", unit: "g", baseQty: 100, kcal: 265, p: 18.3, c: 1.2, f: 20.8 },
   { id: "f47", name: "Egg, boiled", category: "Dairy & Eggs", unit: "piece", baseQty: 1, kcal: 78, p: 6.3, c: 0.6, f: 5.3 },
   { id: "f48", name: "Egg White, boiled", category: "Dairy & Eggs", unit: "piece", baseQty: 1, kcal: 17, p: 3.6, c: 0.2, f: 0.05 },
@@ -94,18 +93,12 @@ export const INDIAN_FOODS = [
   { id: "f63", name: "Paneer Butter Masala", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 400, p: 14, c: 15, f: 32 },
   { id: "f64", name: "Chole Masala", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 280, p: 10, c: 35, f: 11 },
   { id: "f65", name: "Rajma Chawal", category: "Prepared Dishes", unit: "g", baseQty: 350, kcal: 420, p: 14, c: 68, f: 9 },
-  { id: "f66", name: "Sambar", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 120, p: 5, c: 18, f: 3 },
-  { id: "f67", name: "Curd Rice", category: "Prepared Dishes", unit: "g", baseQty: 250, kcal: 250, p: 7, c: 40, f: 6 },
-  { id: "f68", name: "Lemon Rice", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 280, p: 5, c: 45, f: 9 },
-  { id: "f69", name: "Veg Pulao", category: "Prepared Dishes", unit: "g", baseQty: 250, kcal: 350, p: 6, c: 55, f: 11 },
   { id: "f70", name: "Egg Fried Rice", category: "Prepared Dishes", unit: "g", baseQty: 250, kcal: 400, p: 14, c: 55, f: 13 },
   { id: "f71", name: "Chicken Fried Rice", category: "Prepared Dishes", unit: "g", baseQty: 300, kcal: 480, p: 22, c: 58, f: 16 },
   { id: "f72", name: "Palak Paneer", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 300, p: 12, c: 10, f: 24 },
   { id: "f73", name: "Kadai Chicken", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 320, p: 24, c: 8, f: 21 },
   { id: "f74", name: "Butter Chicken", category: "Prepared Dishes", unit: "g", baseQty: 200, kcal: 380, p: 22, c: 10, f: 27 },
   { id: "f75", name: "Vegetable Khichdi", category: "Prepared Dishes", unit: "g", baseQty: 250, kcal: 280, p: 9, c: 48, f: 6 },
-  { id: "f76", name: "Poha (prepared)", category: "Prepared Dishes", unit: "g", baseQty: 150, kcal: 250, p: 5, c: 42, f: 7 },
-  { id: "f77", name: "Upma", category: "Prepared Dishes", unit: "g", baseQty: 150, kcal: 220, p: 5, c: 32, f: 8 },
   { id: "f78", name: "Misal Pav", category: "Prepared Dishes", unit: "g", baseQty: 250, kcal: 400, p: 14, c: 50, f: 15 },
 
   // Breads
@@ -115,11 +108,6 @@ export const INDIAN_FOODS = [
   { id: "f82", name: "Aloo Paratha", category: "Breads", unit: "piece", baseQty: 1, kcal: 280, p: 6, c: 40, f: 10 },
   { id: "f83", name: "Puri", category: "Breads", unit: "piece", baseQty: 1, kcal: 100, p: 2, c: 11, f: 5.5 },
   { id: "f84", name: "Bhatura", category: "Breads", unit: "piece", baseQty: 1, kcal: 280, p: 6, c: 35, f: 12 },
-  { id: "f85", name: "Dosa, plain", category: "Breads", unit: "piece", baseQty: 1, kcal: 168, p: 3.9, c: 29, f: 3.7 },
-  { id: "f86", name: "Masala Dosa", category: "Breads", unit: "piece", baseQty: 1, kcal: 280, p: 6, c: 40, f: 10 },
-  { id: "f87", name: "Idli", category: "Breads", unit: "piece", baseQty: 1, kcal: 58, p: 2, c: 12, f: 0.2 },
-  { id: "f88", name: "Vada (Medu Vada)", category: "Breads", unit: "piece", baseQty: 1, kcal: 150, p: 4, c: 15, f: 8 },
-  { id: "f89", name: "Uttapam", category: "Breads", unit: "piece", baseQty: 1, kcal: 200, p: 5, c: 32, f: 6 },
   { id: "f90", name: "White Bread Slice", category: "Breads", unit: "piece", baseQty: 1, kcal: 66, p: 2.3, c: 12.5, f: 0.8 },
   { id: "f91", name: "Brown Bread Slice", category: "Breads", unit: "piece", baseQty: 1, kcal: 65, p: 2.7, c: 11.5, f: 1 },
 
@@ -143,7 +131,6 @@ export const INDIAN_FOODS = [
 
   // Beverages
   { id: "f106", name: "Masala Chai", category: "Beverages", unit: "ml", baseQty: 150, kcal: 60, p: 1.5, c: 8, f: 2.5 },
-  { id: "f107", name: "Filter Coffee", category: "Beverages", unit: "ml", baseQty: 150, kcal: 55, p: 1.2, c: 7, f: 2 },
   { id: "f108", name: "Sweet Lassi", category: "Beverages", unit: "ml", baseQty: 250, kcal: 200, p: 5, c: 30, f: 6 },
   { id: "f109", name: "Coconut Water", category: "Beverages", unit: "ml", baseQty: 250, kcal: 45, p: 0.5, c: 9, f: 0.2 },
   { id: "f110", name: "Fresh Lime Soda", category: "Beverages", unit: "ml", baseQty: 250, kcal: 95, p: 0, c: 24, f: 0 },

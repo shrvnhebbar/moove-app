@@ -5,10 +5,13 @@ import { X, Trash, Plus, Search, ChefHat, ListPlus, PenLine, Save } from "lucide
 import { colors } from "../theme/colors";
 import { shared } from "../theme/shared";
 import { INDIAN_FOODS, FOOD_CATEGORIES } from "../data/indianFoods";
+import { SOUTH_INDIAN_FOODS, SOUTH_INDIAN_CATEGORY } from "../data/southIndianFoods";
 import { useCustomFoods } from "../hooks/useCustomFoods";
+import { recipeRows, recipeTotals, recipeFromSaved } from "../utils/recipe";
+import FoodDetailModal from "./FoodDetailModal";
 
 const CUSTOM_CATEGORY = "My Foods";
-const CATEGORY_CHIPS = ["All", CUSTOM_CATEGORY, ...FOOD_CATEGORIES];
+const CATEGORY_CHIPS = ["All", CUSTOM_CATEGORY, SOUTH_INDIAN_CATEGORY, ...FOOD_CATEGORIES];
 
 function scaleMacros(item, qty) {
   const factor = qty / item.baseQty;
@@ -37,6 +40,18 @@ function unitNoun(unit) {
 }
 
 const fmt1 = (v) => Number(v || 0).toFixed(1);
+
+// South Indian dishes are recipes. The list shows their default portion; adding
+// one to a meal opens the detail popup where size and ingredients can change.
+const SOUTH_INDIAN_AS_FOODS = SOUTH_INDIAN_FOODS.map((r) => {
+  const portion = r.portions[r.defaultPortion];
+  return {
+    id: r.id, name: r.name, category: SOUTH_INDIAN_CATEGORY, unit: "serving", baseQty: 1,
+    perLabel: `${portion.label.toLowerCase()} (${portion.grams} g)`,
+    ...recipeTotals(recipeRows(r, r.defaultPortion)),
+    recipe: r, recipeId: r.id,
+  };
+});
 
 function CategoryChips({ active, onChange }) {
   return (
@@ -88,7 +103,7 @@ function FoodRow({ item, onPress }) {
             )}
           </View>
           <Text style={[shared.label, { marginTop: 3 }]}>
-            per {formatQty(item.baseQty, item.unit)} · P {fmt1(item.p)}g · C {fmt1(item.c)}g · F {fmt1(item.f)}g
+            per {item.perLabel || formatQty(item.baseQty, item.unit)} · P {fmt1(item.p)}g · C {fmt1(item.c)}g · F {fmt1(item.f)}g
           </Text>
         </View>
         <Text style={{ ...shared.num, fontSize: 13.5 }}>{item.kcal} kcal</Text>
@@ -104,6 +119,7 @@ export default function FoodPickerModal({ visible, mealName, onClose, onAddFood 
   const [activeCategory, setActiveCategory] = useState("All");
   const [quantityTarget, setQuantityTarget] = useState(null); // { item, mode: "meal" | "ingredient" }
   const [qtyInput, setQtyInput] = useState("");
+  const [detailTarget, setDetailTarget] = useState(null); // recipe-based food being added to the meal
 
   const [customMode, setCustomMode] = useState("ingredients"); // "ingredients" | "manual"
 
@@ -123,6 +139,7 @@ export default function FoodPickerModal({ visible, mealName, onClose, onAddFood 
       setSearch("");
       setActiveCategory("All");
       setQuantityTarget(null);
+      setDetailTarget(null);
       setCustomMode("ingredients");
     }
   }, [visible]);
@@ -130,8 +147,9 @@ export default function FoodPickerModal({ visible, mealName, onClose, onAddFood 
   const customAsFoods = customFoods.map((f) => ({
     id: f.id, name: f.name, kcal: f.kcal, p: f.p, c: f.c, f: f.f,
     unit: f.unit || "serving", baseQty: f.baseQty || 1, category: CUSTOM_CATEGORY, isCustom: true,
+    recipe: f.recipe ? recipeFromSaved(f.name, f.recipe) : null,
   }));
-  const allFoods = [...customAsFoods, ...INDIAN_FOODS];
+  const allFoods = [...customAsFoods, ...SOUTH_INDIAN_AS_FOODS, ...INDIAN_FOODS];
 
   const filteredFoods = allFoods.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
@@ -140,6 +158,10 @@ export default function FoodPickerModal({ visible, mealName, onClose, onAddFood 
   });
 
   const openQuantity = (item, mode) => {
+    if (mode === "meal" && item.recipe) {
+      setDetailTarget(item);
+      return;
+    }
     setQtyInput(String(item.baseQty));
     setQuantityTarget({ item, mode });
   };
@@ -223,7 +245,7 @@ export default function FoodPickerModal({ visible, mealName, onClose, onAddFood 
             </TouchableOpacity>
           </View>
           <Text style={[shared.label, { marginBottom: 14 }]}>
-            Base: {quantityTarget && formatQty(quantityTarget.item.baseQty, quantityTarget.item.unit)} · {quantityTarget?.item.kcal} kcal
+            Base: {quantityTarget && (quantityTarget.item.perLabel || formatQty(quantityTarget.item.baseQty, quantityTarget.item.unit))} · {quantityTarget?.item.kcal} kcal
           </Text>
 
           <Text style={[shared.label, { marginBottom: 6 }]}>
@@ -519,6 +541,20 @@ export default function FoodPickerModal({ visible, mealName, onClose, onAddFood 
         )}
       </SafeAreaView>
       {tab === "browse" && QuantityModal}
+      {detailTarget && (
+        <FoodDetailModal
+          recipe={detailTarget.recipe}
+          recipeId={detailTarget.recipeId}
+          actionLabel={`Add to ${mealName}`}
+          onClose={() => setDetailTarget(null)}
+          onSubmit={(entry) => {
+            onAddFood(mealName, entry);
+            setDetailTarget(null);
+            onClose();
+          }}
+          onSaveVersion={saveCustomFood}
+        />
+      )}
       {IngredientPickerModal}
     </Modal>
   );

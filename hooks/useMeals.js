@@ -2,24 +2,23 @@ import { useEffect, useState, useCallback } from "react";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
+import { dateKey } from "../utils/dateUtils";
 
 export const MEAL_NAMES = ["Uncategorized", "Breakfast", "Lunch", "Dinner"];
 const emptyDay = () => ({ Uncategorized: [], Breakfast: [], Lunch: [], Dinner: [] });
 
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 // Stores one document per user per day at: users/{uid}/nutritionLogs/{yyyy-mm-dd}
-export function useMeals() {
+// `dayKey` ("yyyy-mm-dd") picks which day to read; omit it for today.
+export function useMeals(dayKey) {
   const { user } = useAuth();
   const [meals, setMeals] = useState(emptyDay());
   const [loading, setLoading] = useState(true);
-  const dayId = todayKey();
+  const dayId = dayKey ?? dateKey(new Date());
 
   useEffect(() => {
     if (!user) return;
+    setMeals(emptyDay());
+    setLoading(true);
     const ref = doc(db, "users", user.uid, "nutritionLogs", dayId);
     const unsub = onSnapshot(ref, (snap) => {
       setMeals(snap.exists() ? { ...emptyDay(), ...snap.data() } : emptyDay());
@@ -32,6 +31,15 @@ export function useMeals() {
     async (mealName, food) => {
       if (!user || !MEAL_NAMES.includes(mealName)) return;
       const next = { ...meals, [mealName]: [...meals[mealName], { id: Date.now().toString(), ...food }] };
+      await setDoc(doc(db, "users", user.uid, "nutritionLogs", dayId), next, { merge: true });
+    },
+    [user, meals, dayId]
+  );
+
+  const updateFood = useCallback(
+    async (mealName, foodId, food) => {
+      if (!user) return;
+      const next = { ...meals, [mealName]: meals[mealName].map((f) => (f.id === foodId ? { id: foodId, ...food } : f)) };
       await setDoc(doc(db, "users", user.uid, "nutritionLogs", dayId), next, { merge: true });
     },
     [user, meals, dayId]
@@ -56,5 +64,5 @@ export function useMeals() {
     f: Math.round(rawTotals.f * 10) / 10,
   };
 
-  return { meals, totals, addFood, removeFood, loading };
+  return { meals, totals, addFood, updateFood, removeFood, loading };
 }
