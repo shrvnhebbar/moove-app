@@ -36,6 +36,15 @@ export function useMeals(dayKey) {
     [user, meals, dayId]
   );
 
+  const updateFood = useCallback(
+    async (mealName, foodId, food) => {
+      if (!user) return;
+      const next = { ...meals, [mealName]: meals[mealName].map((f) => (f.id === foodId ? { id: foodId, ...food } : f)) };
+      await setDoc(doc(db, "users", user.uid, "nutritionLogs", dayId), next, { merge: true });
+    },
+    [user, meals, dayId]
+  );
+
   const removeFood = useCallback(
     async (mealName, foodId) => {
       if (!user) return;
@@ -55,5 +64,5 @@ export function useMeals(dayKey) {
     f: Math.round(rawTotals.f * 10) / 10,
   };
 
-  return { meals, totals, addFood, removeFood, loading };
+  return { meals, totals, addFood, updateFood, removeFood, loading };
 }

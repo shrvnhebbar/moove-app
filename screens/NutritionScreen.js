@@ -1,20 +1,23 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Plus, X } from "lucide-react-native";
+import { Plus, X, ChevronRight } from "lucide-react-native";
 import { colors } from "../theme/colors";
 import { shared } from "../theme/shared";
 import Ring from "../components/Ring";
 import { useMeals, MEAL_NAMES } from "../hooks/useMeals";
 import { useCalorieGoal } from "../hooks/useCalorieGoal";
+import { recipeFromEntry } from "../utils/recipe";
 import FoodPickerModal from "./FoodPickerModal";
+import FoodDetailModal from "./FoodDetailModal";
 
 const fmt1 = (v) => Number(v || 0).toFixed(1);
 
 export default function NutritionScreen() {
-  const { meals, totals, addFood, removeFood } = useMeals();
+  const { meals, totals, addFood, updateFood, removeFood } = useMeals();
   const { calorieGoal, macroGoal } = useCalorieGoal();
   const [pickerMeal, setPickerMeal] = useState(null);
+  const [editing, setEditing] = useState(null); // { mealName, entry } with ingredients
 
   const remaining = calorieGoal - totals.kcal;
   // A macro goal can be 0 (carbs when protein + fat use up the whole calorie target).
@@ -80,10 +83,17 @@ export default function NutritionScreen() {
             {meals[mealName].map((f) => (
               <View style={[shared.card, { marginBottom: 8, paddingVertical: 12, paddingHorizontal: 14 }]} key={f.id}>
                 <View style={shared.row}>
-                  <View>
-                    <Text style={{ color: colors.text, fontWeight: "600", fontSize: 13.5 }}>{f.name}</Text>
+                  <TouchableOpacity
+                    style={{ flex: 1, marginRight: 10 }}
+                    disabled={!f.ingredients}
+                    onPress={() => setEditing({ mealName, entry: f })}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                      <Text style={{ color: colors.text, fontWeight: "600", fontSize: 13.5, flexShrink: 1 }}>{f.name}</Text>
+                      {f.ingredients && <ChevronRight size={13} color={colors.dim} />}
+                    </View>
                     <Text style={[shared.label, { marginTop: 2 }]}>P {fmt1(f.p)}g · C {fmt1(f.c)}g · F {fmt1(f.f)}g</Text>
-                  </View>
+                  </TouchableOpacity>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <Text style={{ ...shared.num, fontSize: 13.5 }}>{f.kcal} kcal</Text>
                     <TouchableOpacity onPress={() => removeFood(mealName, f.id)}>
@@ -104,6 +114,19 @@ export default function NutritionScreen() {
         onClose={() => setPickerMeal(null)}
         onAddFood={addFood}
       />
+      {editing && (
+        <FoodDetailModal
+          recipe={recipeFromEntry(editing.entry)}
+          recipeId={editing.entry.recipeId}
+          entry={editing.entry}
+          actionLabel="Update"
+          onClose={() => setEditing(null)}
+          onSubmit={(entry) => {
+            updateFood(editing.mealName, editing.entry.id, entry);
+            setEditing(null);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
